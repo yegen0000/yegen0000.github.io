@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Offline AI Chat to Obsidian Note Formatter — LocalCraft Tools</title>
+  <meta name="description" content="Format raw ChatGPT, Claude, Gemini, or DeepSeek text into clean Obsidian Markdown with YAML frontmatter and callouts 100% locally." />
+  <style>
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:#0B1120; color:#F8FAFC; margin:0; padding:32px 20px; }
+    .wrap { max-width:880px; margin:0 auto; }
+    a { color:#38BDF8; text-decoration:none; }
+    h1 { font-size:30px; margin:12px 0 8px; }
+    .sub { color:#94A3B8; margin-bottom:18px; }
+    .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+    input, textarea { width:100%; background:#111827; color:#E2E8F0; border:1px solid #334155; border-radius:8px; padding:10px 12px; font-family:monospace; font-size:13px; box-sizing:border-box; }
+    textarea { height:180px; }
+    .bar { display:flex; gap:10px; margin:12px 0; }
+    button { background:#2563EB; color:#fff; border:none; border-radius:8px; padding:10px 16px; font-weight:700; cursor:pointer; }
+    .cta { margin-top:26px; background:#111827; border:1px solid #10B981; border-radius:12px; padding:20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+    .cta a { background:#059669; color:#fff; padding:10px 16px; border-radius:8px; font-weight:700; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a href="index.html">← Back to LocalCraft Tools</a>
+    <h1>Offline AI Chat → Obsidian Markdown Formatter</h1>
+    <p class="sub">Generate clean YAML frontmatter and Obsidian callouts locally with zero server uploads.</p>
+    <div class="row">
+      <input id="title" value="Zero-Server Privacy Architecture Notes" placeholder="Note Title" />
+      <input id="tags" value="ai-archive, obsidian, research" placeholder="Comma-separated tags" />
+    </div>
+    <textarea id="prompt" placeholder="Paste your prompt...">How should a solo developer verify offline license keys securely?</textarea>
+    <textarea id="answer" style="margin-top:10px;" placeholder="Paste AI response...">Use asymmetric Ed25519 signatures so the public key verifies locally with zero server calls.</textarea>
+    <div class="bar">
+      <button id="btnDl">Download Obsidian .md File</button>
+    </div>
+    <div class="cta">
+      <div><strong>Skip manual copy-paste! Export full ChatGPT/Claude/Gemini/DeepSeek threads in 1 click.</strong><br /><span style="color:#94A3B8;font-size:13px;">ChatVault Local is live on the Official Microsoft Edge Add-ons Store.</span></div>
+      <a href="https://microsoftedge.microsoft.com/addons/detail/chatvault-local-private/jigpnmbjnobaeifmadihdmgiomcmciih" target="_blank">Install Free on Edge Store →</a>
+    </div>
+  </div>
+  <script>
+    document.getElementById("btnDl").addEventListener("click", () => {
+      const title = document.getElementById("title").value.trim() || "AI Note";
+      const tags = document.getElementById("tags").value.split(",").map(s => s.trim()).filter(Boolean);
+      const pr = document.getElementById("prompt").value.trim();
+      const ans = document.getElementById("answer").value.trim();
+      const today = new Date().toISOString().slice(0, 10);
+      const md = [
+        "---",
+        `title: "${title.replace(/"/g, '\\"')}"`,
+        `created: ${today}`,
+        "tags:",
+        ...tags.map(t => `  - ${t}`),
+        "---", "", `# ${title}`, "",
+        "> [!question] Prompt",
+        ...pr.split("\n").map(l => `> ${l}`), "",
+        "### AI Response", "", ans, ""
+      ].join("\n");
+      const url = URL.createObjectURL(new Blob([md], { type: "text/markdown;charset=utf-8" }));
+      const a = document.createElement("a"); a.href = url; a.download = `${today}_${title.replace(/[^a-zA-Z0-9_-]+/g,"_")}.md`; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Offline CSV / Markdown Table to Excel (.xlsx) Converter — LocalCraft Tools</title>
+  <meta name="description" content="Convert CSV, TSV, or Markdown tables to real native Excel (.xlsx) files 100% offline in your browser. Strip currency symbols and auto-format headers with zero server uploads." />
+  <style>
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:#0B1120; color:#F8FAFC; margin:0; padding:32px 20px; }
+    .wrap { max-width:880px; margin:0 auto; }
+    a { color:#38BDF8; text-decoration:none; }
+    h1 { font-size:30px; margin:12px 0 8px; }
+    .sub { color:#94A3B8; margin-bottom:20px; }
+    textarea { width:100%; height:220px; background:#111827; color:#E2E8F0; border:1px solid #334155; border-radius:10px; padding:14px; font-family:monospace; font-size:13px; }
+    .bar { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin:14px 0; }
+    button { background:#059669; color:#fff; border:none; border-radius:8px; padding:11px 18px; font-weight:700; cursor:pointer; font-size:14px; }
+    button:hover { background:#047857; }
+    .cta { margin-top:28px; background:#111827; border:1px solid #0EA5E9; border-radius:12px; padding:20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+    .cta a { background:#2563EB; color:#fff; padding:10px 16px; border-radius:8px; font-weight:700; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a href="index.html">← Back to LocalCraft Tools</a>
+    <h1>Offline CSV / Markdown Table → Real Excel (.xlsx)</h1>
+    <p class="sub">100% client-side OpenXML Excel builder. Paste CSV, TSV, or Markdown pipe tables below — your data never leaves your browser.</p>
+    <textarea id="input">Month,Product,Orders,Revenue
+2026-10,ChatVault Pro,24,$456.00
+2026-11,TableSnap Pro,38,$570.00
+2026-12,PolyLedger Pro,19,$551.00</textarea>
+    <div class="bar">
+      <label><input id="cleanNum" type="checkbox" checked /> Convert currency strings ($456.00 → 456.00) to Excel numbers</label>
+      <button id="btnGen">Download Styled .xlsx File</button>
+    </div>
+    <div class="cta">
+      <div><strong>Want 1-click capture directly on Stripe, Shopify, Notion &amp; any webpage?</strong><br /><span style="color:#94A3B8;font-size:13px;">Get TableSnap Local Pro — captures HTML &amp; ARIA grids into multi-sheet .xlsx in 1 click.</span></div>
+      <a href="https://1349040029791.gumroad.com/l/tablesnap-local-pro" target="_blank">Get TableSnap Pro ($15) →</a>
+    </div>
+  </div>
+  <script>
+/**
+ * TableSnap Local Pro — Pure-JS Zero-Dependency OpenXML (.xlsx) Multi-Sheet Workbook Builder
+ * Generates standards-compliant Excel .xlsx binary files directly in browser memory:
+ * - Multiple worksheets (one per captured table or single sheet)
+ * - Styled bold dark-header row + clean cell borders
+ * - Native numeric detection so Excel SUM/charts work immediately
+ * - Auto-calculated column widths
+ * - Standard CRC32 ZIP archive (STORE method, 100% compatible with Excel, LibreOffice, Google Sheets, openpyxl)
+ */
+
+(function (globalScope) {
+  "use strict";
+
+  const CRC_TABLE = (() => {
+    const tbl = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) {
+        c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+      }
+      tbl[n] = c >>> 0;
+    }
+    return tbl;
+  })();
+
+  function crc32(bytes) {
+    let c = 0xffffffff;
+    for (let i = 0; i < bytes.length; i++) {
+      c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+    }
+    return (c ^ 0xffffffff) >>> 0;
+  }
+
+  function u16(v) {
+    return [v & 0xff, (v >>> 8) & 0xff];
+  }
+
+  function u32(v) {
+    return [v & 0xff, (v >>> 8) & 0xff, (v >>> 16) & 0xff, (v >>> 24) & 0xff];
+  }
+
+  function buildZip(entries) {
+    const encoder = new TextEncoder();
+    const localParts = [];
+    const centralParts = [];
+    let offset = 0;
+
+    for (const entry of entries) {
+      const nameBytes = encoder.encode(entry.name);
+      const dataBytes = typeof entry.content === "string"
+        ? encoder.encode(entry.content)
+        : entry.content;
+      const crc = crc32(dataBytes);
+      const size = dataBytes.length;
+
+      const localHeader = new Uint8Array([
+        0x50, 0x4b, 0x03, 0x04, // local file header sig
+        20, 0,                  // version needed
+        0, 0,                   // flags
+        0, 0,                   // compression: STORE (0)
+        0, 0, 0, 0,             // mod time & date
+        ...u32(crc),
+        ...u32(size),
+        ...u32(size),
+        ...u16(nameBytes.length),
+        0, 0,                   // extra len
+      ]);
+      localParts.push(localHeader, nameBytes, dataBytes);
+
+      const centralHeader = new Uint8Array([
+        0x50, 0x4b, 0x01, 0x02, // central dir sig
+        20, 0,                  // version made by
+        20, 0,                  // version needed
+        0, 0,                   // flags
+        0, 0,                   // compression: STORE
+        0, 0, 0, 0,             // time & date
+        ...u32(crc),
+        ...u32(size),
+        ...u32(size),
+        ...u16(nameBytes.length),
+        0, 0, 0, 0, 0, 0,       // extra, comment, disk
+        0, 0, 0, 0, 0, 0,       // internal/external attrs
+        ...u32(offset),
+      ]);
+      centralParts.push(centralHeader, nameBytes);
+
+      offset += localHeader.length + nameBytes.length + dataBytes.length;
+    }
+
+    let centralSize = 0;
+    for (const part of centralParts) centralSize += part.length;
+
+    const eocd = new Uint8Array([
+      0x50, 0x4b, 0x05, 0x06,
+      0, 0, 0, 0,
+      ...u16(entries.length),
+      ...u16(entries.length),
+      ...u32(centralSize),
+      ...u32(offset),
+      0, 0,
+    ]);
+
+    const totalLen = offset + centralSize + eocd.length;
+    const out = new Uint8Array(totalLen);
+    let pos = 0;
+    for (const p of localParts) { out.set(p, pos); pos += p.length; }
+    for (const p of centralParts) { out.set(p, pos); pos += p.length; }
+    out.set(eocd, pos);
+    return out;
+  }
+
+  function escapeXml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&apos;")
+      .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "");
+  }
+
+  function colLetters(colIndex) {
+    let n = colIndex + 1;
+    let s = "";
+    while (n > 0) {
+      const rem = (n - 1) % 26;
+      s = String.fromCharCode(65 + rem) + s;
+      n = Math.floor((n - 1) / 26);
+    }
+    return s;
+  }
+
+  function sanitizeSheetName(name, fallbackIdx, used) {
+    let clean = String(name || `Table_${fallbackIdx}`)
+      .replace(/[\\/*?:[\]]/g, " ")
+      .trim()
+      .slice(0, 28) || `Table_${fallbackIdx}`;
+    let candidate = clean;
+    let suffix = 2;
+    while (used.has(candidate.toLowerCase())) {
+      candidate = `${clean.slice(0, 24)}_${suffix++}`;
+    }
+    used.add(candidate.toLowerCase());
+    return candidate;
+  }
+
+  function isPureNumber(val) {
+    if (typeof val === "number" && Number.isFinite(val)) return true;
+    if (typeof val !== "string") return false;
+    const t = val.trim();
+    if (!t || /^0\d+/.test(t)) return false; // 保留 00123 / 邮编 / 票号为文本
+    if (t.length > 15) return false;         // 长数字 ID 保留为文本防精度丢失
+    return /^-?\d+(\.\d+)?$/.test(t);
+  }
+
+  function buildWorksheetXml(rows) {
+    const colWidths = [];
+    const rowXmls = [];
+
+    for (let r = 0; r < rows.length; r++) {
+      const row = rows[r] || [];
+      const isHeader = r === 0;
+      const styleId = isHeader ? 1 : 2;
+      const cells = [];
+
+      for (let c = 0; c < row.length; c++) {
+        const raw = row[c] == null ? "" : String(row[c]);
+        const ref = `${colLetters(c)}${r + 1}`;
+        const displayLen = Math.min(48, Math.max(8, raw.length + 3));
+        colWidths[c] = Math.max(colWidths[c] || 10, displayLen);
+
+        if (!isHeader && isPureNumber(raw)) {
+          cells.push(`<c r="${ref}" s="${styleId}"><v>${Number(raw.trim())}</v></c>`);
+        } else {
+          cells.push(`<c r="${ref}" t="inlineStr" s="${styleId}"><is><t xml:space="preserve">${escapeXml(raw)}</t></is></c>`);
+        }
+      }
+      rowXmls.push(`<row r="${r + 1}"${isHeader ? ' ht="22" customHeight="1"' : ""}>${cells.join("")}</row>`);
+    }
+
+    const colsXml = colWidths.length
+      ? `<cols>${colWidths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("")}</cols>`
+      : "";
+
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>
+  ${colsXml}
+  <sheetData>${rowXmls.join("")}</sheetData>
+</worksheet>`;
+  }
+
+  /**
+   * sheets: Array<{ name: string, rows: string[][] }>
+   * returns Uint8Array (.xlsx binary)
+   */
+  function createXlsxWorkbook(sheets) {
+    const usedNames = new Set();
+    const safeSheets = (sheets.length ? sheets : [{ name: "Sheet1", rows: [["Empty"]] }]).map((s, idx) => ({
+      name: sanitizeSheetName(s.name, idx + 1, usedNames),
+      rows: s.rows || [],
+    }));
+
+    const overrides = safeSheets
+      .map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`)
+      .join("");
+
+    const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+  ${overrides}
+</Types>`;
+
+    const rootRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+
+    const sheetTags = safeSheets
+      .map((s, i) => `<sheet name="${escapeXml(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`)
+      .join("");
+
+    const workbookXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets>${sheetTags}</sheets>
+</workbook>`;
+
+    const sheetRels = safeSheets
+      .map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`)
+      .join("");
+    const stylesRid = `rId${safeSheets.length + 1}`;
+    const wbRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  ${sheetRels}
+  <Relationship Id="${stylesRid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`;
+
+    const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <fonts count="2">
+    <font><sz val="11"/><name val="Calibri"/></font>
+    <font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
+  </fonts>
+  <fills count="3">
+    <fill><patternFill patternType="none"/></fill>
+    <fill><patternFill patternType="gray125"/></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF1E293B"/></patternFill></fill>
+  </fills>
+  <borders count="2">
+    <border><left/><right/><top/><bottom/><diagonal/></border>
+    <border>
+      <left style="thin"><color rgb="FFCBD5E1"/></left>
+      <right style="thin"><color rgb="FFCBD5E1"/></right>
+      <top style="thin"><color rgb="FFCBD5E1"/></top>
+      <bottom style="thin"><color rgb="FFCBD5E1"/></bottom>
+      <diagonal/>
+    </border>
+  </borders>
+  <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+  <cellXfs count="3">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>
+  </cellXfs>
+</styleSheet>`;
+
+    const files = [
+      { name: "[Content_Types].xml", content: contentTypes },
+      { name: "_rels/.rels", content: rootRels },
+      { name: "xl/workbook.xml", content: workbookXml },
+      { name: "xl/_rels/workbook.xml.rels", content: wbRels },
+      { name: "xl/styles.xml", content: stylesXml },
+    ];
+    safeSheets.forEach((s, i) => {
+      files.push({ name: `xl/worksheets/sheet${i + 1}.xml`, content: buildWorksheetXml(s.rows) });
+    });
+
+    return buildZip(files);
+  }
+
+  const exported = { createXlsxWorkbook };
+  if (typeof module !== "undefined" && module.exports) module.exports = exported;
+  else globalScope.TableSnapXlsx = exported;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+  <script>
+    function parseInput(raw, cleanNum) {
+      const lines = raw.trim().split(/\r?\n/).filter(l => l.trim());
+      if (!lines.length) return [];
+      const isMd = lines[0].trim().startsWith("|");
+      const rows = [];
+      for (let i = 0; i < lines.length; i++) {
+        let line = lines[i].trim();
+        if (isMd) {
+          if (/^\|[\s:-]+\|$/.test(line.replace(/\|/g, "|").replace(/\s+/g, ""))) continue;
+          const cells = line.replace(/^\||\|$/g, "").split("|").map(s => s.trim());
+          rows.push(cells);
+        } else {
+          const delim = line.includes("\t") ? "\t" : ",";
+          rows.push(line.split(delim).map(s => s.trim().replace(/^"|"$/g, "")));
+        }
+      }
+      if (cleanNum) {
+        return rows.map((r, ri) => ri === 0 ? r : r.map(v => {
+          const stripped = v.replace(/[$€£¥,\s]/g, "");
+          return /^-?\d+(\.\d+)?$/.test(stripped) ? stripped : v;
+        }));
+      }
+      return rows;
+    }
+    document.getElementById("btnGen").addEventListener("click", () => {
+      const rows = parseInput(document.getElementById("input").value, document.getElementById("cleanNum").checked);
+      const bytes = window.TableSnapXlsx.createXlsxWorkbook([{ name: "ExportedData", rows }]);
+      const url = URL.createObjectURL(new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+      const a = document.createElement("a"); a.href = url; a.download = "localcraft_export.xlsx"; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    });
+  </script>
+</body>
+</html>
