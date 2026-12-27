@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Offline Invoice &amp; Clean Receipt PDF Generator (No Sign-Up) — LocalCraft Tools</title>
+  <meta name="description" content="Create clean, accountant-ready printable PDF invoices and reimbursement receipts 100% offline inside your browser. Zero sign-up, zero cloud uploads, zero watermarks." />
+  <style>
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:#0B1120; color:#F8FAFC; margin:0; padding:32px 20px; }
+    .wrap { max-width:860px; margin:0 auto; }
+    a { color:#38BDF8; text-decoration:none; }
+    h1 { font-size:30px; margin:12px 0 8px; }
+    .sub { color:#94A3B8; margin-bottom:20px; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px; }
+    .box { background:#111827; border:1px solid #1F2937; border-radius:10px; padding:14px; }
+    label { display:block; font-size:12px; color:#94A3B8; margin-bottom:5px; font-weight:600; }
+    input, textarea { width:100%; background:#0B1120; color:#F8FAFC; border:1px solid #334155; border-radius:7px; padding:9px 10px; font-size:13.5px; box-sizing:border-box; }
+    textarea { height:104px; font-family:monospace; }
+    .summary { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:16px 0; }
+    .m { background:#111827; border:1px solid #334155; border-radius:10px; padding:14px; text-align:center; }
+    .m .k { font-size:11.5px; color:#94A3B8; }
+    .m .v { font-size:22px; font-weight:800; color:#34D399; margin-top:4px; }
+    button { background:#2563EB; color:#fff; border:none; border-radius:8px; padding:11px 18px; font-weight:700; cursor:pointer; font-size:14px; }
+    button:hover { background:#1D4ED8; }
+    .cta { margin-top:26px; background:#111827; border:1px solid #38BDF8; border-radius:12px; padding:20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+    .cta a { background:#059669; color:#fff; padding:10px 16px; border-radius:8px; font-weight:700; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a href="index.html">← Back to LocalCraft Tools</a>
+    <h1>Free Offline Invoice &amp; Clean Receipt PDF Generator</h1>
+    <p class="sub">100% client-side, zero-watermark invoice &amp; reimbursement receipt builder. Everything runs locally in your browser memory.</p>
+
+    <div class="grid">
+      <div class="box"><label>Vendor / From</label><input id="vendor" value="LocalCraft Studio LLC" /></div>
+      <div class="box"><label>Bill To / Reimburse Entity</label><input id="client" value="Acme Labs Inc. (EIN: 94-1234567)" /></div>
+      <div class="box"><label>Invoice / Receipt #</label><input id="invNo" value="INV-2026-1201" /></div>
+      <div class="box"><label>Date &amp; Tax Rate (%)</label>
+        <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:8px;">
+          <input id="invDate" value="2026-12-27" />
+          <input id="taxRate" type="number" value="8" min="0" max="50" step="0.5" />
+        </div>
+      </div>
+    </div>
+
+    <div class="box">
+      <label>Line Items (one per line: Description | Qty | Unit Price)</label>
+      <textarea id="items">Cloud Server Hosting (Dec 2026) | 1 | 120.00
+API Usage &amp; Compute Credits | 2 | 45.00</textarea>
+    </div>
+
+    <div class="summary">
+      <div class="m"><div class="k">Subtotal</div><div id="outSub" class="v">$210.00</div></div>
+      <div class="m"><div class="k">Tax / VAT</div><div id="outTax" class="v">$16.80</div></div>
+      <div class="m"><div class="k">Total Due / Paid</div><div id="outTot" class="v">$226.80</div></div>
+    </div>
+
+    <button id="btnGenPdf" type="button">Download Clean Printable PDF Invoice</button>
+
+    <div class="cta">
+      <div><strong>Tired of printing messy Stripe, AWS, GitHub, OpenAI &amp; Vercel billing dashboards?</strong><br /><span style="color:#94A3B8;font-size:13px;">Get CleanReceipt PDF Pro — auto-strips web clutter into clean PDF packs &amp; 2-sheet Expense Excel (.xlsx).</span></div>
+      <a href="https://1349040029791.gumroad.com/l/cleanreceipt-pdf-pro" target="_blank">Get CleanReceipt Pro ($15) →</a>
+    </div>
+  </div>
+  <script>
+    function parseLines() {
+      return document.getElementById("items").value.trim().split(/\r?\n/).filter(Boolean).map(line => {
+        const parts = line.split("|").map(s => s.trim());
+        const desc = parts[0] || "Service";
+        const qty = Math.max(1, parseFloat(parts[1] || "1") || 1);
+        const unit = Math.max(0, parseFloat(parts[2] || "0") || 0);
+        return { desc, qty, unit, amt: qty * unit };
+      });
+    }
+    function calc() {
+      const list = parseLines();
+      const sub = list.reduce((s, i) => s + i.amt, 0);
+      const rate = Math.max(0, parseFloat(document.getElementById("taxRate").value || "0") || 0);
+      const tax = sub * (rate / 100);
+      const tot = sub + tax;
+      document.getElementById("outSub").textContent = `$${sub.toFixed(2)}`;
+      document.getElementById("outTax").textContent = `$${tax.toFixed(2)}`;
+      document.getElementById("outTot").textContent = `$${tot.toFixed(2)}`;
+      return { list, sub, tax, tot, rate };
+    }
+    function esc(s) {
+      return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    }
+    document.getElementById("btnGenPdf").addEventListener("click", () => {
+      const { list, sub, tax, tot, rate } = calc();
+      const v = document.getElementById("vendor").value.trim() || "Vendor";
+      const c = document.getElementById("client").value.trim() || "Client";
+      const no = document.getElementById("invNo").value.trim() || "INV-001";
+      const dt = document.getElementById("invDate").value.trim() || new Date().toISOString().slice(0,10);
+      const rows = list.map(i => `<tr><td>${esc(i.desc)}</td><td style="text-align:right">${i.qty}</td><td style="text-align:right">$${i.unit.toFixed(2)}</td><td style="text-align:right">$${i.amt.toFixed(2)}</td></tr>`).join("");
+      const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Invoice ${esc(no)}</title><style>body{font-family:-apple-system,Segoe UI,sans-serif;color:#0F172A;margin:32px;}table{width:100%;border-collapse:collapse;margin:18px 0;}th,td{border:1px solid #CBD5E1;padding:8px 10px;text-align:left;}th{background:#1E293B;color:#fff;}@media print{.no-print{display:none;}}</style></head><body><div class="no-print" style="margin-bottom:16px;"><button onclick="window.print()" style="padding:8px 14px;background:#0F172A;color:#fff;border:none;border-radius:6px;cursor:pointer;">Print / Save as PDF</button></div><div style="display:flex;justify-content:space-between;border-bottom:2px solid #0F172A;padding-bottom:12px;"><div><h1 style="margin:0;">${esc(v)}</h1><div style="color:#475569;font-size:13px;">Bill To: ${esc(c)}</div></div><div style="text-align:right;font-size:13px;"><div><strong>Invoice #:</strong> ${esc(no)}</div><div><strong>Date:</strong> ${esc(dt)}</div></div></div><table><thead><tr><th>Description</th><th style="text-align:right">Qty</th><th style="text-align:right">Unit</th><th style="text-align:right">Amount</th></tr></thead><tbody>${rows}</tbody></table><div style="margin-left:auto;width:240px;font-size:14px;"><div style="display:flex;justify-content:space-between;padding:4px 0;"><span>Subtotal</span><span>$${sub.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;padding:4px 0;"><span>Tax (${rate}%)</span><span>$${tax.toFixed(2)}</span></div><div style="display:flex;justify-content:space-between;padding:8px 0;font-weight:800;font-size:16px;border-top:2px solid #0F172A;"><span>Total</span><span>$${tot.toFixed(2)}</span></div></div></body></html>`;
+      const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+      const a = document.createElement("a"); a.href = url; a.download = `invoice_${no.replace(/[^a-zA-Z0-9_-]+/g,"_")}.html`; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    });
+    ["items","taxRate"].forEach(id => document.getElementById(id).addEventListener("input", calc));
+    calc();
+  </script>
+</body>
+</html>
