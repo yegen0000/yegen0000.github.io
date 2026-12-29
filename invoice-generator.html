@@ -3,13 +3,42 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Free Offline Invoice &amp; Clean Receipt PDF Generator (No Sign-Up) — LocalCraft Tools</title>
+  <title>Free Offline Invoice &amp; Clean Receipt PDF Generator (No Sign-Up, Zero Watermark) — LocalCraft Tools</title>
   <meta name="description" content="Create clean, accountant-ready printable PDF invoices and reimbursement receipts 100% offline inside your browser. Zero sign-up, zero cloud uploads, zero watermarks." />
+  <link rel="canonical" href="https://yegen0000.github.io/invoice-generator.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Free Offline Invoice &amp; Clean Receipt PDF Generator (Zero Watermark)" />
+  <meta property="og:description" content="Generate crisp printable PDF invoices and expense receipts 100% locally with auto tax math." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Offline Invoice & Clean Receipt PDF Generator",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web Browser",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "url": "https://yegen0000.github.io/invoice-generator.html"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type":"Question","name":"Are there any watermarks or usage limits on this free invoice generator?","acceptedAnswer":{"@type":"Answer","text":"No. Generate unlimited invoices and clean receipts with zero watermarks, zero sign-ups, and zero remote server uploads."}},
+      {"@type":"Question","name":"How do I save the generated invoice as a PDF file?","acceptedAnswer":{"@type":"Answer","text":"Download the clean printable HTML file, open it in Chrome, Edge, Safari, or Firefox, click Print / Save as PDF, and choose Save as PDF as your printer destination."}},
+      {"@type":"Question","name":"Can I auto-clean live billing pages on Stripe, AWS, GitHub, OpenAI & Vercel?","acceptedAnswer":{"@type":"Answer","text":"Yes. Install CleanReceipt PDF Pro to strip dark sidebars, navbars, and cookie banners from SaaS billing portals locally and build combined monthly PDF expense packs & 2-sheet Excel reports."}}
+    ]
+  }
+  </script>
   <style>
-    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:#0B1120; color:#F8FAFC; margin:0; padding:32px 20px; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:#0B1120; color:#F8FAFC; margin:0; padding:32px 20px 64px; line-height:1.65; }
     .wrap { max-width:860px; margin:0 auto; }
     a { color:#38BDF8; text-decoration:none; }
-    h1 { font-size:30px; margin:12px 0 8px; }
+    h1 { font-size:30px; margin:12px 0 8px; line-height:1.2; }
+    h2 { font-size:21px; margin:34px 0 10px; }
+    h3 { font-size:16px; margin:16px 0 6px; color:#E2E8F0; }
+    p, li { color:#CBD5E1; font-size:14.5px; }
     .sub { color:#94A3B8; margin-bottom:20px; }
     .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px; }
     .box { background:#111827; border:1px solid #1F2937; border-radius:10px; padding:14px; }
@@ -24,13 +53,17 @@
     button:hover { background:#1D4ED8; }
     .cta { margin-top:26px; background:#111827; border:1px solid #38BDF8; border-radius:12px; padding:20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
     .cta a { background:#059669; color:#fff; padding:10px 16px; border-radius:8px; font-weight:700; }
+    .guide { margin-top:36px; border-top:1px solid #1F2937; padding-top:20px; }
+    .guide ul { padding-left:20px; margin:10px 0; }
+    .faq-item { background:#111827; border:1px solid #1F2937; border-radius:10px; padding:14px 16px; margin:10px 0; }
+    .rel { display:flex; gap:12px; flex-wrap:wrap; margin-top:24px; padding-top:16px; border-top:1px solid #1F2937; font-size:13.5px; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <a href="index.html">← Back to LocalCraft Tools</a>
     <h1>Free Offline Invoice &amp; Clean Receipt PDF Generator</h1>
-    <p class="sub">100% client-side, zero-watermark invoice &amp; reimbursement receipt builder. Everything runs locally in your browser memory.</p>
+    <p class="sub">100% client-side, zero-watermark invoice &amp; reimbursement receipt builder. Everything runs locally in your browser memory with automatic subtotal and tax math.</p>
 
     <div class="grid">
       <div class="box"><label>Vendor / From</label><input id="vendor" value="LocalCraft Studio LLC" /></div>
@@ -59,9 +92,37 @@ API Usage &amp; Compute Credits | 2 | 45.00</textarea>
     <button id="btnGenPdf" type="button">Download Clean Printable PDF Invoice</button>
 
     <div class="cta">
-      <div><strong>Tired of printing messy Stripe, AWS, GitHub, OpenAI &amp; Vercel billing dashboards?</strong><br /><span style="color:#94A3B8;font-size:13px;">Get CleanReceipt PDF Pro — auto-strips web clutter into clean PDF packs &amp; 2-sheet Expense Excel (.xlsx).</span></div>
+      <div><strong>Tired of printing messy Stripe, AWS, GitHub, OpenAI &amp; Vercel billing dashboards?</strong><br /><span style="color:#94A3B8;font-size:13px;">Get CleanReceipt PDF Pro ($15) or all 4 tools in our $19 Lifetime Bundle — auto-strips clutter into PDF packs &amp; Expense Excel (.xlsx).</span></div>
       <a href="https://1349040029791.gumroad.com/l/cleanreceipt-pdf-pro" target="_blank">Get CleanReceipt Pro ($15) →</a>
     </div>
+
+    <section class="guide">
+      <h2>Built for Freelancers, Contractors &amp; Month-End Reimbursements</h2>
+      <p>Many free online invoice makers force account sign-up right before download, inject intrusive watermarks, or retain copies of your client names and tax IDs on remote databases. This LocalCraft generator computes every line item and tax total strictly inside your local browser and outputs a crisp, print-optimized document ready for Save as PDF.</p>
+      <ul>
+        <li><strong>Fast Pipe-Delimited Line Items</strong>: Add as many services or expense items as needed using <code>Description | Qty | Unit Price</code> — totals recalculate instantaneously.</li>
+        <li><strong>Print-First CSS Layout</strong>: Clean high-contrast typography, aligned numeric columns, and automatic hiding of toolbar buttons during print so every PDF fits cleanly on US Letter or A4 pages.</li>
+        <li><strong>Batch SaaS Expense Automation</strong>: Need to archive 10+ monthly receipts from AWS, OpenAI, Stripe, GitHub, and Vercel? Try <a href="https://1349040029791.gumroad.com/l/cleanreceipt-pdf-pro" target="_blank">CleanReceipt PDF Pro</a> to queue receipts locally and export a single multi-page PDF pack plus a 2-sheet Excel expense workbook.</li>
+      </ul>
+
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-item">
+        <h3>Can I include my VAT number or EIN on the invoice?</h3>
+        <p>Yes — type your VAT ID, EIN, or company address directly inside the Vendor or Bill To fields, and it appears neatly in the document header.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Is my client billing data stored anywhere?</h3>
+        <p>No. Closing the tab clears everything from RAM immediately. Zero cookies, zero trackers, and zero cloud transmission.</p>
+      </div>
+
+      <div class="rel">
+        <strong>More Free Offline Tools:</strong>
+        <a href="table-to-excel.html">CSV / Markdown → Excel (.xlsx)</a> ·
+        <a href="obsidian-formatter.html">AI Chat → Obsidian Formatter</a> ·
+        <a href="polymarket-ev.html">Polymarket EV &amp; Kelly Calculator</a> ·
+        <a href="index.html#bundle">All-Access 4-in-1 Bundle ($19)</a>
+      </div>
+    </section>
   </div>
   <script>
     function parseLines() {

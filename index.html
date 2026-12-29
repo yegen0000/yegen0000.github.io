@@ -4,24 +4,50 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LocalCraft Tools — 100% Offline Privacy Micro-Tools &amp; Browser Extensions</title>
-  <meta name="description" content="Zero-server, 100% client-side browser extensions and free online utilities for AI chat archiving (Obsidian/PDF), web table to Excel (.xlsx) export, and prediction market EV math." />
+  <meta name="description" content="Zero-server, 100% client-side browser extensions and free offline web utilities for AI chat archiving (Obsidian/PDF), web table to Excel (.xlsx) export, Polymarket FIFO P&L tax reports, and clean SaaS invoice PDFs." />
   <link rel="canonical" href="https://yegen0000.github.io/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://yegen0000.github.io/" />
+  <meta property="og:title" content="LocalCraft Tools — 100% Offline Privacy Micro-Tools &amp; Browser Extensions" />
+  <meta property="og:description" content="Zero-server browser extensions &amp; free offline utilities for AI chat archiving, HTML table to Excel (.xlsx), Polymarket EV/FIFO tax math, and clean SaaS invoices." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "LocalCraft Tools",
+    "url": "https://yegen0000.github.io/",
+    "description": "100% offline, zero-server browser extensions and free client-side utilities.",
+    "publisher": {
+      "@type": "Organization",
+      "name": "LocalCraft Studio",
+      "email": "qq554088685@gmail.com"
+    }
+  }
+  </script>
   <style>
-    :root { --bg:#0B1120; --card:#111827; --border:#1F2937; --text:#F8FAFC; --muted:#94A3B8; --accent:#38BDF8; --green:#10B981; }
+    :root { --bg:#0B1120; --card:#111827; --border:#1F2937; --text:#F8FAFC; --muted:#94A3B8; --accent:#38BDF8; --green:#10B981; --gold:#F59E0B; }
     * { box-sizing:border-box; margin:0; padding:0; }
     body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
-    .wrap { max-width:1060px; margin:0 auto; padding:40px 24px 72px; }
-    nav { display:flex; justify-content:space-between; align-items:center; padding-bottom:28px; border-bottom:1px solid var(--border); }
+    .wrap { max-width:1080px; margin:0 auto; padding:36px 24px 72px; }
+    nav { display:flex; justify-content:space-between; align-items:center; padding-bottom:24px; border-bottom:1px solid var(--border); flex-wrap:wrap; gap:12px; }
     .logo { font-size:20px; font-weight:800; letter-spacing:-.4px; }
     .logo span { color:var(--green); }
-    .nav-links { display:flex; gap:18px; font-size:14px; }
+    .nav-links { display:flex; gap:18px; font-size:14px; flex-wrap:wrap; }
     .nav-links a { color:var(--muted); text-decoration:none; font-weight:600; }
     .nav-links a:hover { color:#fff; }
-    .hero { padding:56px 0 40px; text-align:center; }
-    .pill { display:inline-block; background:rgba(16,185,129,.15); border:1px solid var(--green); color:#6EE7B7; padding:6px 14px; border-radius:999px; font-size:13px; font-weight:700; margin-bottom:18px; }
-    h1 { font-size:44px; font-weight:900; line-height:1.15; letter-spacing:-1px; max-width:780px; margin:0 auto 16px; }
-    .sub { font-size:18px; color:var(--muted); max-width:680px; margin:0 auto; }
-    h2 { font-size:24px; font-weight:800; margin:44px 0 18px; }
+    .hero { padding:48px 0 32px; text-align:center; }
+    .pill { display:inline-block; background:rgba(16,185,129,.15); border:1px solid var(--green); color:#6EE7B7; padding:6px 14px; border-radius:999px; font-size:13px; font-weight:700; margin-bottom:16px; }
+    h1 { font-size:42px; font-weight:900; line-height:1.15; letter-spacing:-1px; max-width:800px; margin:0 auto 14px; }
+    .sub { font-size:17.5px; color:var(--muted); max-width:700px; margin:0 auto; }
+    .bundle-banner { margin:28px 0 12px; background:linear-gradient(135deg, rgba(6,78,59,.45), rgba(30,58,138,.45)); border:2px solid var(--green); border-radius:16px; padding:24px 28px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:18px; }
+    .bundle-banner h2 { margin:0 0 6px; font-size:22px; }
+    .bundle-banner p { color:#CBD5E1; font-size:14.5px; max-width:660px; }
+    .price-tag { display:inline-flex; align-items:baseline; gap:8px; margin-top:8px; }
+    .price-tag .old { color:#F87171; text-decoration:line-through; font-weight:700; font-size:15px; }
+    .price-tag .now { color:#6EE7B7; font-weight:900; font-size:26px; }
+    .price-tag .note { color:#FCD34D; font-size:12.5px; font-weight:700; background:rgba(245,158,11,.16); padding:2px 8px; border-radius:999px; }
+    h2 { font-size:24px; font-weight:800; margin:42px 0 18px; }
     .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:20px; }
     .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; display:flex; flex-direction:column; justify-content:space-between; gap:16px; }
     .card h3 { font-size:20px; font-weight:800; margin-bottom:6px; }
@@ -35,8 +61,14 @@
     .btn-primary:hover { background:#1D4ED8; }
     .btn-green { background:#059669; color:#fff; }
     .btn-green:hover { background:#047857; }
+    .btn-gold { background:#F59E0B; color:#0B1120; }
+    .btn-gold:hover { background:#D97706; color:#fff; }
     .btn-ghost { background:#1E293B; color:#E2E8F0; border:1px solid #334155; }
     .btn-ghost:hover { background:#334155; }
+    .why-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; margin-top:14px; }
+    .why-box { background:#0F172A; border:1px solid var(--border); border-radius:12px; padding:18px; }
+    .why-box h3 { font-size:16px; margin-bottom:6px; color:#E2E8F0; }
+    .why-box p { font-size:13.5px; color:var(--muted); }
     footer { margin-top:64px; padding-top:24px; border-top:1px solid var(--border); color:var(--muted); font-size:13px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; }
     footer a { color:var(--accent); text-decoration:none; }
   </style>
@@ -46,6 +78,7 @@
     <nav>
       <div class="logo">LocalCraft<span>.tools</span></div>
       <div class="nav-links">
+        <a href="#bundle">4-in-1 Bundle ($19)</a>
         <a href="#extensions">Browser Extensions</a>
         <a href="#free-tools">Free Offline Web Tools</a>
         <a href="mailto:qq554088685@gmail.com">Support</a>
@@ -53,9 +86,24 @@
     </nav>
 
     <section class="hero">
-      <div class="pill">🛡 100% Client-Side · Zero Backend Servers · Zero Data Uploads</div>
+      <div class="pill">100% Client-Side · Zero Backend Servers · Zero Data Uploads</div>
       <h1>Privacy-First Browser Extensions &amp; Instant Offline Utilities</h1>
-      <p class="sub">No monthly SaaS traps. No sketchy cloud servers reading your AI chats or financial spreadsheets. Everything executes strictly inside your own browser memory.</p>
+      <p class="sub">No monthly SaaS subscriptions. No sketchy cloud servers reading your AI chats, trading history, or business invoices. Every tool executes strictly inside your own browser memory.</p>
+    </section>
+
+    <section id="bundle" class="bundle-banner">
+      <div>
+        <h2>LocalCraft All-Access 4-in-1 Lifetime Privacy Suite</h2>
+        <p>Get lifetime Pro licenses for all 4 offline extensions — <strong>ChatVault Pro + TableSnap Pro + PolyLedger Pro + CleanReceipt Pro</strong> — with Chrome, Edge &amp; Firefox packages plus 4 offline Ed25519 keys.</p>
+        <div class="price-tag">
+          <span class="old">$61 Total Value</span>
+          <span class="now">$19 One-Time</span>
+          <span class="note">SAVE 69% · ZERO SUBSCRIPTIONS</span>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="btn btn-gold" href="https://1349040029791.gumroad.com/l/localcraft-all-access-bundle" target="_blank">Get All 4 Tools ($19) →</a>
+      </div>
     </section>
 
     <h2 id="extensions">Flagship Browser Extensions (One-Time Lifetime Licenses)</h2>
@@ -134,7 +182,7 @@
       <article class="card">
         <div>
           <h3>CSV / Markdown Table → Real Excel (.xlsx)</h3>
-          <p>Paste any CSV, TSV, or Markdown table and generate a styled native .xlsx Excel spreadsheet instantly in browser memory with currency cleanup.</p>
+          <p>Paste any CSV, TSV, or Markdown pipe table and generate a styled native .xlsx Excel spreadsheet instantly in browser memory with currency-to-number cleanup.</p>
         </div>
         <div class="actions">
           <a class="btn btn-primary" href="table-to-excel.html">Open Free Tool →</a>
@@ -170,6 +218,26 @@
           <a class="btn btn-primary" href="invoice-generator.html">Open Free Tool →</a>
         </div>
       </article>
+    </div>
+
+    <h2>Why LocalCraft Zero-Server Architecture?</h2>
+    <div class="why-grid">
+      <div class="why-box">
+        <h3>100% Client-Side Execution</h3>
+        <p>Open DevTools Network tab while using any tool here: zero outbound payloads, zero analytics trackers, zero hidden cloud uploads.</p>
+      </div>
+      <div class="why-box">
+        <h3>Pure-JS Native OpenXML (.xlsx)</h3>
+        <p>We generate true Excel binary workbooks directly in memory with styled headers and real numeric cells — no CSV encoding glitches.</p>
+      </div>
+      <div class="why-box">
+        <h3>Offline Ed25519 Licensing</h3>
+        <p>Pro keys verify mathematically on your device using RFC 8032 Ed25519. Even if our website vanished in 2040, your software still works.</p>
+      </div>
+      <div class="why-box">
+        <h3>Pay Once, Own Forever</h3>
+        <p>Built for developers, analysts, and solo founders tired of paying $19/month SaaS subscriptions for simple browser utilities.</p>
+      </div>
     </div>
 
     <footer>

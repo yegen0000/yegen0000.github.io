@@ -3,39 +3,105 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Free Offline CSV / Markdown Table to Excel (.xlsx) Converter — LocalCraft Tools</title>
-  <meta name="description" content="Convert CSV, TSV, or Markdown tables to real native Excel (.xlsx) files 100% offline in your browser. Strip currency symbols and auto-format headers with zero server uploads." />
+  <title>Free Offline CSV / Markdown Table to Excel (.xlsx) Converter — No Upload | LocalCraft Tools</title>
+  <meta name="description" content="Convert CSV, TSV, or Markdown pipe tables to real native Excel (.xlsx) files 100% offline in your browser. Auto-convert currency strings ($456.00) to Excel numbers with zero server uploads." />
+  <link rel="canonical" href="https://yegen0000.github.io/table-to-excel.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Free Offline CSV / Markdown Table to Real Excel (.xlsx) Converter" />
+  <meta property="og:description" content="Generate styled OpenXML .xlsx workbooks directly in browser memory. Zero uploads, zero sign-up." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Offline CSV & Markdown Table to Excel (.xlsx) Converter",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web Browser",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "url": "https://yegen0000.github.io/table-to-excel.html"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type":"Question","name":"Does this CSV or Markdown to Excel converter upload my data?","acceptedAnswer":{"@type":"Answer","text":"No. The OpenXML .xlsx generator runs 100% locally inside your browser using JavaScript memory. Zero bytes are transmitted to any server."}},
+      {"@type":"Question","name":"Why use real .xlsx instead of saving as .csv?","acceptedAnswer":{"@type":"Answer","text":"Plain CSV files lose column widths, header styling, and frequently turn formatted currency strings like $1,240.50 into text so Excel SUM formulas fail. Native .xlsx preserves clean numeric cells and styling."}},
+      {"@type":"Question","name":"Can I capture tables directly from Stripe, Notion, Shopify, or Airtable?","acceptedAnswer":{"@type":"Answer","text":"Yes. Install TableSnap Local Pro browser extension to extract both HTML tables and React ARIA data grids into multi-sheet .xlsx workbooks in one click."}}
+    ]
+  }
+  </script>
   <style>
-    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:#0B1120; color:#F8FAFC; margin:0; padding:32px 20px; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:#0B1120; color:#F8FAFC; margin:0; padding:32px 20px 64px; line-height:1.65; }
     .wrap { max-width:880px; margin:0 auto; }
     a { color:#38BDF8; text-decoration:none; }
-    h1 { font-size:30px; margin:12px 0 8px; }
+    h1 { font-size:30px; margin:12px 0 8px; line-height:1.2; }
+    h2 { font-size:21px; margin:34px 0 10px; color:#F8FAFC; }
+    h3 { font-size:16px; margin:18px 0 6px; color:#E2E8F0; }
+    p, li { color:#CBD5E1; font-size:14.5px; }
     .sub { color:#94A3B8; margin-bottom:20px; }
-    textarea { width:100%; height:220px; background:#111827; color:#E2E8F0; border:1px solid #334155; border-radius:10px; padding:14px; font-family:monospace; font-size:13px; }
+    textarea { width:100%; height:210px; background:#111827; color:#E2E8F0; border:1px solid #334155; border-radius:10px; padding:14px; font-family:monospace; font-size:13px; box-sizing:border-box; }
     .bar { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin:14px 0; }
     button { background:#059669; color:#fff; border:none; border-radius:8px; padding:11px 18px; font-weight:700; cursor:pointer; font-size:14px; }
     button:hover { background:#047857; }
-    .cta { margin-top:28px; background:#111827; border:1px solid #0EA5E9; border-radius:12px; padding:20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+    .cta { margin-top:26px; background:#111827; border:1px solid #0EA5E9; border-radius:12px; padding:20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
     .cta a { background:#2563EB; color:#fff; padding:10px 16px; border-radius:8px; font-weight:700; }
+    .guide { margin-top:36px; border-top:1px solid #1F2937; padding-top:20px; }
+    .guide ul { padding-left:20px; margin:10px 0; }
+    .faq-item { background:#111827; border:1px solid #1F2937; border-radius:10px; padding:14px 16px; margin:10px 0; }
+    .rel { display:flex; gap:12px; flex-wrap:wrap; margin-top:24px; padding-top:16px; border-top:1px solid #1F2937; font-size:13.5px; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <a href="index.html">← Back to LocalCraft Tools</a>
-    <h1>Offline CSV / Markdown Table → Real Excel (.xlsx)</h1>
-    <p class="sub">100% client-side OpenXML Excel builder. Paste CSV, TSV, or Markdown pipe tables below — your data never leaves your browser.</p>
+    <h1>Offline CSV / Markdown Table → Real Excel (.xlsx) Converter</h1>
+    <p class="sub">100% client-side OpenXML Excel builder. Paste CSV, TSV, or Markdown pipe tables below — your financial or internal company data never leaves your browser.</p>
     <textarea id="input">Month,Product,Orders,Revenue
 2026-10,ChatVault Pro,24,$456.00
 2026-11,TableSnap Pro,38,$570.00
 2026-12,PolyLedger Pro,19,$551.00</textarea>
     <div class="bar">
-      <label><input id="cleanNum" type="checkbox" checked /> Convert currency strings ($456.00 → 456.00) to Excel numbers</label>
-      <button id="btnGen">Download Styled .xlsx File</button>
+      <label><input id="cleanNum" type="checkbox" checked /> Convert currency strings ($456.00 → 456.00) to native Excel numbers</label>
+      <button id="btnGen" type="button">Download Styled .xlsx File</button>
     </div>
     <div class="cta">
-      <div><strong>Want 1-click capture directly on Stripe, Shopify, Notion &amp; any webpage?</strong><br /><span style="color:#94A3B8;font-size:13px;">Get TableSnap Local Pro — captures HTML &amp; ARIA grids into multi-sheet .xlsx in 1 click.</span></div>
+      <div><strong>Want 1-click capture directly on Stripe, Shopify, Notion &amp; Airtable?</strong><br /><span style="color:#94A3B8;font-size:13px;">Get TableSnap Local Pro ($15) or the All-Access 4-in-1 Bundle ($19) — multi-sheet .xlsx directly from any webpage.</span></div>
       <a href="https://1349040029791.gumroad.com/l/tablesnap-local-pro" target="_blank">Get TableSnap Pro ($15) →</a>
     </div>
+
+    <section class="guide">
+      <h2>How to Convert Markdown, CSV &amp; TSV Tables to Real Excel (.xlsx) Offline</h2>
+      <p>Most online CSV-to-Excel converters require uploading your spreadsheet to an unknown remote backend, where proprietary sales metrics, customer emails, or financial records are processed on third-party servers. This LocalCraft utility replaces cloud converters with a pure-JavaScript OpenXML builder executing strictly inside browser memory.</p>
+      <ul>
+        <li><strong>Markdown Pipe Tables (ChatGPT / Claude / GitHub)</strong>: Copy any Markdown table starting with <code>| Column |</code>. Separator lines like <code>| --- | --- |</code> are automatically skipped.</li>
+        <li><strong>CSV &amp; Tab-Separated Values (TSV)</strong>: Paste raw comma-separated exports or clipboard copies directly from SQL clients, Stripe, or Google Sheets.</li>
+        <li><strong>Automatic Numeric Sanitization</strong>: When checked, currency symbols (<code>$</code>, <code>€</code>, <code>£</code>, <code>¥</code>) and thousand commas are stripped into genuine numeric Excel cells so <code>=SUM()</code> and pivot tables work immediately without manual re-formatting.</li>
+        <li><strong>Styled OpenXML Output</strong>: Produces a standards-compliant <code>.xlsx</code> archive with bold dark headers, crisp borders, and auto-sized column widths compatible with Microsoft Excel, Apple Numbers, LibreOffice Calc, and Google Sheets.</li>
+      </ul>
+
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-item">
+        <h3>Is this safe for confidential financial or HR spreadsheets?</h3>
+        <p>Yes. You can literally disconnect your Wi-Fi after loading this page and click Download — the binary <code>.xlsx</code> ZIP archive is assembled 100% locally in RAM with zero network calls.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Why do numbers stay left-aligned text in standard CSV imports?</h3>
+        <p>Because currency prefixes and commas force Excel to treat values like <code>$1,250.00</code> as text strings. Our numeric cleaner writes true OpenXML numeric cells (<code>t="n"</code>) so formulas work out of the box.</p>
+      </div>
+      <div class="faq-item">
+        <h3>How do I export multiple tables from a live SaaS dashboard at once?</h3>
+        <p>Use our browser extension <a href="https://1349040029791.gumroad.com/l/tablesnap-local-pro" target="_blank">TableSnap Local Pro</a> to scan all HTML <code>&lt;table&gt;</code> and modern ARIA <code>[role="grid"]</code> tables on any webpage and pack them into separate sheets inside one <code>.xlsx</code> file.</p>
+      </div>
+
+      <div class="rel">
+        <strong>More Free Offline Tools:</strong>
+        <a href="obsidian-formatter.html">AI Chat → Obsidian Formatter</a> ·
+        <a href="polymarket-ev.html">Polymarket EV &amp; Kelly Calculator</a> ·
+        <a href="invoice-generator.html">Offline Invoice PDF Generator</a> ·
+        <a href="index.html#bundle">All-Access 4-in-1 Bundle ($19)</a>
+      </div>
+    </section>
   </div>
   <script>
 /**
